@@ -4,29 +4,23 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { registerSchema, type RegisterFormData } from '../utils/validationSchemas';
+import { useAuthStore } from '../store/authStore';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
+  const registerUser = useAuthStore((s) => s.register);
 
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors, isSubmitting } 
-  } = useForm<RegisterFormData>({
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema) as any,
   });
 
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      console.log('Данные для регистрации:', data);
-      
-      // Имитация запроса на сервер
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      
-      alert('Регистрация успешна! Теперь войдите в систему.');
-      navigate('/login'); // Перекидываем на страницу входа
-    } catch (error) {
-      console.error('Ошибка регистрации', error);
+      await registerUser(data.username, data.password); // <-- Передаем username
+      await useAuthStore.getState().login(data.username, data.password); // <-- Логинимся по username
+      navigate('/');
+    } catch (e: any) {
+      setError('root', { message: e?.message ?? 'Не удалось зарегистрироваться' });
     }
   };
 
@@ -37,16 +31,14 @@ export const RegisterPage = () => {
           <h2 className="text-3xl font-bold text-dark">Создать аккаунт 👨‍🍳</h2>
           <p className="text-gray-500 mt-2">Присоединяйтесь к сообществу гурманов</p>
         </div>
-        
         <form onSubmit={handleSubmit(onSubmit)}>
           <Input 
-            label="Email" 
-            type="email" 
-            placeholder="chef@example.com"
-            error={errors.email?.message}
-            {...register('email')} 
+            label="Логин" // <-- Было Email
+            type="text"  // <-- Было email
+            placeholder="chef123"
+            error={errors.username?.message}
+            {...register('username')} 
           />
-
           <Input 
             label="Пароль" 
             type="password" 
@@ -54,7 +46,6 @@ export const RegisterPage = () => {
             error={errors.password?.message}
             {...register('password')} 
           />
-
           <Input 
             label="Подтвердите пароль" 
             type="password" 
@@ -62,16 +53,9 @@ export const RegisterPage = () => {
             error={errors.confirmPassword?.message}
             {...register('confirmPassword')} 
           />
-
-          <Button 
-            type="submit" 
-            isLoading={isSubmitting} 
-            className="w-full mt-6"
-          >
-            Зарегистрироваться
-          </Button>
+          {errors.root && <p className="text-red-500 text-sm mb-2">{errors.root.message}</p>}
+          <Button type="submit" isLoading={isSubmitting} className="w-full mt-6">Зарегистрироваться</Button>
         </form>
-
         <div className="mt-6 text-center text-sm text-gray-500">
           Уже есть аккаунт? <Link to="/login" className="text-brand font-semibold hover:underline">Войти</Link>
         </div>
