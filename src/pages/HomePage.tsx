@@ -18,16 +18,17 @@ export const HomePage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
-  
   const [selectedCategory, setSelectedCategory] = useState('Все');
+  
+  // Стейт для избранного
+  const [favorites, setFavorites] = useState<number[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    api
-      .dishes(50, 0, searchQuery, selectedCategory)
+    api.dishes(50, 0, searchQuery, selectedCategory)
       .then((data) => { if (!cancelled) setDishes(data); })
       .catch((e) => { if (!cancelled) setError(e?.message ?? 'Ошибка загрузки'); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -35,40 +36,57 @@ export const HomePage = () => {
     return () => { cancelled = true; };
   }, [searchQuery, selectedCategory]);
 
+  // Загрузка избранного
+  useEffect(() => {
+    if (user) {
+      api.getFavorites()
+        .then(favs => setFavorites(favs.map(f => f.id)))
+        .catch(console.error);
+    } else {
+      setFavorites([]);
+    }
+  }, [user]);
+
+  const toggleFavorite = async (e: React.MouseEvent, dishId: number) => {
+    e.stopPropagation();
+    if (!user) return alert('Войдите, чтобы добавлять в избранное');
+
+    const isFav = favorites.includes(dishId);
+    try {
+      if (isFav) {
+        await api.removeFavorite(dishId);
+        setFavorites(prev => prev.filter(id => id !== dishId));
+      } else {
+        await api.addFavorite(dishId);
+        setFavorites(prev => [...prev, dishId]);
+      }
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
   return (
     <div className="min-h-screen">
-      {/* Приветствие (показывается только если пользователь НЕ вошел) */}
       {!user && (
         <section className="relative px-6 py-20 md:py-32 flex flex-col items-center text-center overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-orange-50 to-surface -z-10"></div>
-
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-dark mb-6 leading-tight">
             Готовь <span className="text-orange-500">вкусно</span>.<br />Ешь с удовольствием.
           </h1>
-
           <p className="text-lg md:text-xl text-gray-600 max-w-2xl mb-10">
-            Тысячи проверенных рецептов, пошаговые инструкции и список покупок в один клик. Твой идеальный кулинарный помощник.
+            Тысячи проверенных рецептов, пошаговые инструкции и список покупок в один клик.
           </p>
-
           <div className="flex flex-col sm:flex-row gap-4">
-            <Link to="/register">
-              <Button className="w-full sm:w-auto text-lg px-8 py-4">Начать готовить</Button>
-            </Link>
-            <Link to="/login">
-              <Button variant="outline" className="w-full sm:w-auto text-lg px-8 py-4">У меня есть аккаунт</Button>
-            </Link>
+            <Link to="/register"><Button className="w-full sm:w-auto text-lg px-8 py-4">Начать готовить</Button></Link>
+            <Link to="/login"><Button variant="outline" className="w-full sm:w-auto text-lg px-8 py-4">У меня есть аккаунт</Button></Link>
           </div>
         </section>
       )}
 
-      {/* Основная секция с рецептами и AI */}
       <section className={`px-6 ${user ? 'py-12' : 'pb-20'} flex flex-col items-center`}>
-        
-        {/* Умный помощник (скрыт для админа) */}
         {user && user.role !== 'Admin' && <AIChatBox />}
 
         <div className="w-full max-w-6xl">
-          {/* Заголовок рецептов */}
           <div className="flex justify-between items-end mb-6">
             <div>
               <h2 className="text-3xl font-bold text-dark">
@@ -77,7 +95,6 @@ export const HomePage = () => {
             </div>
           </div>
 
-          {/* Кнопки категорий */}
           <div className="flex gap-2 overflow-x-auto pb-4 mb-6 scrollbar-hide">
             {CATEGORIES.map((cat) => (
               <button
@@ -94,7 +111,6 @@ export const HomePage = () => {
             ))}
           </div>
 
-          {/* Состояния загрузки и ошибок */}
           {loading && <p className="text-gray-500 text-center py-12">Загружаем рецепты…</p>}
           {error && <p className="text-red-500 text-center py-12">{error}</p>}
 
@@ -104,7 +120,6 @@ export const HomePage = () => {
             </p>
           )}
 
-          {/* Сетка карточек */}
           {!loading && !error && dishes.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
               {dishes.map((d) => (
@@ -115,7 +130,9 @@ export const HomePage = () => {
                   calories={d.nutrition.calories}
                   image={d.image_url || undefined}
                   category={d.category}
-                  authorName={d.author_name || 'Системное'} 
+                  authorName={d.author_name || 'Системное'}
+                  isFavorite={favorites.includes(d.id)}
+                  onToggleFavorite={(e) => toggleFavorite(e, d.id)}
                   onView={() => setSelectedDish(d)}
                 />
               ))}
@@ -124,7 +141,6 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* Модальное окно с полным рецептом */}
       <RecipeModal dish={selectedDish} onClose={() => setSelectedDish(null)} />
     </div>
   );

@@ -7,6 +7,7 @@ import { MyRecipesPage } from './pages/MyRecipesPage';
 import { Layout } from './components/layout/Layout';
 import { AdminPage } from './pages/AdminPage';
 import { EditRecipePage } from './pages/EditRecipePage';
+import { FavoritesPage } from './pages/FavoritesPage';
 
 function App() {
   return (
@@ -22,7 +23,8 @@ function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
         <Route path="/admin" element={<AdminPage />} />
-        <Route path="/edit-recipe/:id" element={<EditRecipePage />} /> 
+        <Route path="/edit-recipe/:id" element={<EditRecipePage />} />
+        <Route path="/favorites" element={<FavoritesPage />} /> 
       </Route>
     </Routes>
   );

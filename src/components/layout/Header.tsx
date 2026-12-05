@@ -70,6 +70,7 @@ export const Header = () => {
               <>
                 {navLink('/add-recipe', 'Добавить')}
                 {navLink('/my-recipes', 'Мои рецепты')}
+                {navLink('/favorites', '❤️ Избранное')} {/* <-- ДОБАВИЛИ ССЫЛКУ ЗДЕСЬ */}
               </>
             )}
             {user?.role === 'Admin' && navLink('/admin', '⚙️ Админка')}
@@ -97,12 +98,10 @@ export const Header = () => {
           {/* МОБИЛЬНАЯ ШАПКА */}
           <div className="flex lg:hidden items-center gap-4 relative">
             
-            {/* Иконка Главной (видна всегда) */}
             <Link to="/" className="text-2xl text-gray-300 hover:text-white" title="Главная">
               🏠
             </Link>
 
-            {/* Иконки для пользователя */}
             {user && user.role !== 'Admin' && (
               <>
                 <Link to="/add-recipe" className="text-2xl text-gray-300 hover:text-white" title="Добавить рецепт">
@@ -111,17 +110,18 @@ export const Header = () => {
                 <Link to="/my-recipes" className="text-2xl text-gray-300 hover:text-white" title="Мои рецепты">
                   📖
                 </Link>
+                <Link to="/favorites" className="text-2xl text-gray-300 hover:text-white" title="Избранное">
+                  ❤️ {/* <-- ДОБАВИЛИ ССЫЛКУ ЗДЕСЬ */}
+                </Link>
               </>
             )}
 
-            {/* Админка для админа */}
             {user?.role === 'Admin' && (
               <Link to="/admin" className="text-2xl text-gray-300 hover:text-white" title="Админка">
                 ⚙️
               </Link>
             )}
             
-            {/* Иконка профиля (открывает мини-меню) */}
             {user ? (
               <div className="relative">
                 <button 
@@ -149,7 +149,6 @@ export const Header = () => {
               <Link to="/login" className="text-sm text-gray-300 hover:text-white">Войти</Link>
             )}
 
-            {/* Бургер (теперь отвечает только за поиск) */}
             <button 
               className="text-white text-3xl focus:outline-none"
               onClick={() => {
@@ -163,29 +162,20 @@ export const Header = () => {
         </div>
       </div>
 
-      {/* БУРГЕР-МЕНЮ (Теперь это просто выпадающая строка поиска) */}
+      {/* БУРГЕР-МЕНЮ */}
       {isMobileMenuOpen && (
         <div className="lg:hidden absolute top-20 left-0 w-full bg-gray-900 border-b border-gray-700 shadow-2xl px-4 py-4 z-50 animate-in slide-in-from-top-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mb-2">
             <input
               type="text"
               placeholder="Найти рецепт..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="flex-1 px-4 py-3 rounded-xl bg-gray-800 text-white border border-gray-700 outline-none"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-gray-800 text-white border border-gray-700 outline-none"
             />
-            <Button onClick={handleSearch} className="px-5 py-3">🔍</Button>
+            <Button onClick={handleSearch} className="px-4 py-2.5">🔍</Button>
           </div>
-          
-          {/* Если пользователь не залогинен, можно оставить кнопку регистрации */}
-          {!user && (
-            <div className="mt-4">
-              <Link to="/register" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button className="bg-brand text-white border-none w-full py-3">Зарегистрироваться</Button>
-              </Link>
-            </div>
-          )}
         </div>
       )}
     </header>
