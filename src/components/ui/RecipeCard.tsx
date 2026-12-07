@@ -35,13 +35,16 @@ export const RecipeCard = ({
           </div>
         )}
         
-        {/* КНОПКА ИЗБРАННОГО (Сердечко) */}
+        {/* КНОПКА ИЗБРАННОГО (Только сердечко) */}
         {onToggleFavorite && (
           <button
             onClick={onToggleFavorite}
-            className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center text-xl shadow-md transition-all ${
-              isFavorite ? 'bg-red-500 text-white' : 'bg-white/90 text-gray-400 hover:text-red-500'
+            className={`absolute top-4 right-4 text-3xl transition-all duration-300 drop-shadow-md hover:scale-110 ${
+              isFavorite 
+                ? 'text-red-500' // Красное, если в избранном
+                : 'text-white opacity-80 hover:opacity-100 hover:text-red-500' // Белое, если нет (видно на темных фото)
             }`}
+            title={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
           >
             {isFavorite ? '❤️' : '🤍'}
           </button>
