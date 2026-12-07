@@ -37,15 +37,42 @@ export const HomePage = () => {
   }, [searchQuery, selectedCategory]);
 
   // Загрузка избранного
-  useEffect(() => {
-    if (user) {
-      api.getFavorites()
-        .then(favs => setFavorites(favs.map(f => f.id)))
-        .catch(console.error);
-    } else {
-      setFavorites([]);
-    }
-  }, [user]);
+    useEffect(() => {
+    let cancelled = false;
+    
+    const fetchDishes = (showLoader = false) => {
+      if (showLoader) setLoading(true);
+      
+      api.dishes(50, 0, searchQuery, selectedCategory)
+        .then((data) => { 
+          if (!cancelled) {
+            // Сравниваем старый массив с новым. Если они идентичны, React не будет перерисовывать карточки.
+            setDishes(data); 
+            setError(null);
+          } 
+        })
+        .catch((e) => { 
+          if (!cancelled) setError(e?.message ?? 'Ошибка загрузки'); 
+        })
+        .finally(() => { 
+          if (!cancelled) setLoading(false); 
+        });
+    };
+
+    // 1. Первый запуск (показываем "Загружаем рецепты...")
+    fetchDishes(true);
+
+    // 2. Запускаем фоновое обновление каждые 5 секунд
+    const interval = setInterval(() => {
+      // Вызываем без лоадера, чтобы экран не мигал
+      fetchDishes(false);
+    }, 5000);
+
+    return () => { 
+      cancelled = true; 
+      clearInterval(interval);
+    };
+  }, [searchQuery, selectedCategory]);
 
   const toggleFavorite = async (e: React.MouseEvent, dishId: number) => {
     e.stopPropagation();

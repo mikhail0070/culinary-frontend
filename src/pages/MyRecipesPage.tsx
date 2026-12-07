@@ -70,7 +70,7 @@ export const MyRecipesPage = () => {
           {dishes.map((dish) => (
             <div key={dish.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-6 items-center">
               <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-gray-100">
-                <img src={dish.image_url || '/images/1.jpg'} alt={dish.name} className="w-full h-full object-cover" />
+                <img src={dish.image_url || '/images/5.jpg'} alt={dish.name} className="w-full h-full object-cover" />
               </div>
               
               <div className="flex-grow text-center sm:text-left">

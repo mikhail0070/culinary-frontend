@@ -13,7 +13,7 @@ interface RecipeCardProps {
   onToggleFavorite?: (e: React.MouseEvent) => void; // <-- Добавили
 }
 
-const FALLBACK_IMAGE = '/images/1.jpg';
+const FALLBACK_IMAGE = '/images/5.jpg';
 
 export const RecipeCard = ({
   title, time, image, category, calories, description, authorName, onView, isFavorite, onToggleFavorite

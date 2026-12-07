@@ -40,20 +40,24 @@ export const AIChatBox = () => {
         Спросите, чем заменить ингредиент.
       </p>
 
-      <div className="flex flex-col sm:flex-row gap-4">
-        <input
-          type="text"
+<div className="flex flex-col gap-3">
+        <textarea
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Например: чем заменить яйца в омлете?"
-          className="flex-1 px-6 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-brand outline-none transition-colors"
-          onKeyDown={(e) => e.key === 'Enter' && handleAsk()}
+          className="w-full px-4 py-3 sm:px-6 sm:py-4 text-base sm:text-lg rounded-xl border-2 border-gray-200 focus:border-brand outline-none transition-colors resize-none h-24 sm:h-auto overflow-hidden"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              handleAsk();
+            }
+          }}
           disabled={loading}
         />
         <Button 
           onClick={handleAsk} 
           isLoading={loading}
-          className="px-10 py-4 text-lg whitespace-nowrap shadow-lg shadow-brand/30"
+          className="w-full px-6 py-3.5 sm:py-4 text-base sm:text-lg whitespace-nowrap shadow-lg shadow-brand/30"
         >
           Спросить
         </Button>
